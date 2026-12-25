@@ -1,5 +1,5 @@
 # GTA(li): GTA for ALI
-> first version!
+> first version/parody
 
 **Bruder, mach klar**
 
