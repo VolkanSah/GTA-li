@@ -1,2 +1,2 @@
 # GTA-li
-GTAli - Why not Ali? 
+GTA for ALI
