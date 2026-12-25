@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bruder, mach klar</title>
+<meta name="claude:search" content="Ein 3D-Minispiel im Browser: Mit einem alten 3er durch die Stadt fahren, Döner ausliefern, Nazar-Perlen sammeln und Mamas Brot-Anrufe überleben. Türkisch-deutscher Humor, Arcade-Fahrspiel mit Tastatur und Touch.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:#101a3d;--paper:#f6f4ee;--blue:#1b3fa0;--red:#d7392f;--teal:#1aa7a1}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f6f4ee;--paper:#101a3d}}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:500 15px Rubik,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0}
+#hud,#msg,#pad,#start{position:fixed;z-index:2}
+#hud{top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--paper);border-bottom:4px solid var(--teal);display:flex;gap:6px 16px;flex-wrap:wrap;font-weight:700}
+#job{flex-basis:100%}
+#msg{left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 16px;border-radius:14px 14px 14px 2px;width:max-content;max-width:80%;opacity:0;pointer-events:none}
+#pad{left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between}
+#pad div{display:flex;gap:10px}
+button{font:400 20px Bungee,system-ui;border:0;border-radius:14px;background:var(--blue);color:#fff;min-width:66px;height:66px;touch-action:none}
+button:focus-visible{outline:3px solid var(--teal)}
+#start{inset:0;background:#1b3fa0;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:14px}
+h1{font:400 clamp(34px,10vw,72px)/1.05 Bungee,system-ui;margin:0}
+#start p{margin:0;max-width:34em}
+#go{background:var(--red);padding:0 28px}
+</style>
+</head>
+<body>
+<div id="hud"><span id="money"></span><span id="rep"></span><span id="time"></span><span id="job"></span></div>
+<div id="msg" role="status"></div>
+<div id="pad"><div><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><div><button data-k="d" aria-label="Bremse">▼</button><button data-k="u" aria-label="Gas">▲</button></div></div>
+<div id="start">
+<h1>Bruder,<br>mach klar</h1>
+<p id="end">Hol Döner beim roten Laden (anhalten!), liefer ihn zum gelben Licht. Steh nicht vor Omas und Opas Fenster rum, die rufen die Polizei. Nazar-Perlen geben Respekt, Çay gibt Turbo. Wenn Mama anruft: Brot. Sofort.</p>
+<p>Pfeiltasten oder WASD, am Handy die Knöpfe.</p>
+<button id="go">Vallah los</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const scene=new THREE.Scene();scene.background=new THREE.Color('#f29a6b');scene.fog=new THREE.Fog('#f29a6b',60,170);
+const cam=new THREE.PerspectiveCamera(65,1,.1,300),ren=new THREE.WebGLRenderer({antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(ren.domElement);
+function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+scene.add(new THREE.HemisphereLight('#fff1dd','#33406b',1));
+const sun=new THREE.DirectionalLight('#ffd9a8',.6);sun.position.set(30,50,10);scene.add(sun);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function box(w,h,d,c,x,y,z,p=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m}
+
+const G=36,N=4,LIM=G*N/2+8,walls=[];
+box(LIM*2,1,LIM*2,'#4a4d5e',0,-.5,0);
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const x=(i-1.5)*G,z=(j-1.5)*G;
+  box(24,.2,24,'#cfc6b4',x,.1,z);
+  for(const[a,b]of[[-5,-5],[5,-5],[-5,5],[5,5]]){
+    const h=R(5,14);
+    box(9,h,9,pick(['#f6f4ee','#1aa7a1','#1b3fa0','#e8b04b','#c96f53']),x+a,h/2,z+b);
+    for(let y=2;y<h-1;y+=3)box(9.1,1,7,'#ffe9a3',x+a,y,z+b);
+  }
+  walls.push([x,z,10.6]);
+}
+function sign(text,bg,x,z){
+  const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');
+  g.fillStyle=bg;g.fillRect(0,0,256,96);g.fillStyle='#fff';g.font='700 46px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(8,3,1);s.position.set(x,6,z);scene.add(s);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(3,3,.3,24),mat(bg));ring.position.set(x,.2,z);scene.add(ring);
+  return{x,z}
+}
+const shop=sign('DÖNER','#d7392f',0,-18),bakery=sign('FIRIN','#8a5a2b',-36,36);
+
+const car=new THREE.Group();scene.add(car);
+box(2.4,.8,4.6,'#14151c',0,.9,0,car);box(2.1,.8,2.2,'#14151c',0,1.65,-.3,car);box(2.15,.5,1.8,'#7fd0ff',0,1.7,-.3,car);
+for(const x of[-1.2,1.2])for(const z of[-1.5,1.5])box(.4,.9,.9,'#000',x,.5,z,car);
+for(const x of[-.7,.7]){box(.6,.25,.1,'#fff6c0',x,1,2.32,car);box(.6,.25,.1,'#ff3b30',x,1,-2.32,car)}
+
+const road=()=>{const l=(Math.floor(R(0,3))-1)*G,f=R(-60,60);return Math.random()<.5?[l,f]:[f,l]};
+function spot(){let x,z;do{[x,z]=road()}while(Math.hypot(x-car.position.x,z-car.position.z)<35);return{x,z}}
+function item(geo,c){const m=new THREE.Mesh(geo,mat(c));scene.add(m);return m}
+const place=m=>{const[x,z]=road();m.position.set(x,1.4,z)};
+const nazar=Array.from({length:10},()=>{const m=item(new THREE.TorusGeometry(.8,.4,8,18),'#1668ff');box(.5,.5,.3,'#fff',0,0,0,m);place(m);return m});
+const cay=Array.from({length:3},()=>{const m=item(new THREE.CylinderGeometry(.6,.35,1.4,10),'#b3261e');place(m);return m});
+const amca=Array.from({length:14},()=>{
+  const g=new THREE.Group();box(1,1.4,.7,pick(['#555','#6b4f3a','#2f5d50']),0,1.3,0,g);box(.7,.7,.7,'#d9a77c',0,2.35,0,g);box(.8,.25,.8,'#ddd',0,2.8,0,g);
+  const[x,z]=road();g.position.set(x+4,0,z+4);g.userData={v:R(-2,2),cd:0};scene.add(g);return g});
+const beam=item(new THREE.CylinderGeometry(1.6,1.6,30,16,1,true),'#ffd400');
+beam.material=new THREE.MeshBasicMaterial({color:'#ffd400',transparent:true,opacity:.45,side:THREE.DoubleSide});
+const arrow=item(new THREE.ConeGeometry(.6,1.8,8),'#ffd400');arrow.geometry.rotateX(Math.PI/2);
+
+const watchers=[[-8.4,-13,1,0],[23,-27.6,0,-1],[-23,-8.4,0,1],[27.6,23,1,0],[-27.6,23,-1,0],[8.4,49,-1,0],[44.4,-13,-1,0],[-44.4,23,1,0]].map(([x,z,dx,dz])=>{
+  const g=new THREE.Group();g.position.set(x,3.4,z);g.rotation.y=Math.atan2(dx,dz);scene.add(g);
+  box(2.6,2.4,.3,'#5a3b28',0,0,0,g);box(2.1,1.9,.32,'#ffe9a3',0,0,0,g);box(.9,.9,.6,'#f1c4a0',0,0,.3,g);box(1,.3,.7,'#e8e8e8',0,.55,.3,g);box(.8,.15,.1,'#222',0,.1,.62,g);box(2.8,.4,.9,'#c93a5b',0,-1.1,.4,g);
+  return{x:x+dx*2,z:z+dz*2,n:Math.random()<.5?'Oma Erna':'Opa Günther'}});
+const cop=new THREE.Group();scene.add(cop);
+box(2.4,.8,4.4,'#e9ecef',0,.9,0,cop);box(2.45,.35,4.45,'#1b3fa0',0,.9,0,cop);box(2.1,.8,2.2,'#e9ecef',0,1.65,-.2,cop);
+const blue=box(1.4,.35,.5,'#1e6bff',0,2.25,-.2,cop);
+const blocked=(x,z)=>walls.some(([a,b,h])=>Math.abs(x-a)<h+1.2&&Math.abs(z-b)<h+1.2);
+const node=v=>Math.max(-72,Math.min(72,Math.round(v/G)*G));
+let chase=0,parked=0,calm=0,load=0,way=null;
+function callCops(who){
+  const x=node(car.position.x),z=node(car.position.z);
+  cop.position.set(x>0?x-72:x+72,0,z);way={x:cop.position.x,z};chase=18;cop.visible=true;
+  say(who+': „Ich hab die Polizei gerufen! Sie parken FALSCH!“')}
+function endChase(t){chase=0;calm=8;cop.visible=false;say(t)}
+function police(dt){
+  const p=car.position,c=cop.position;
+  calm-=dt;
+  if(!chase){
+    const w=Math.abs(speed)<2&&calm<=0&&watchers.find(w=>dist(w)<12);
+    parked=w?parked+dt:0;
+    if(parked>1.2){parked=0;callCops(w.n)}
+    return}
+  chase-=dt;blue.material.color.set(chase*6%2<1?'#1e6bff':'#ff2d2d');
+  const near=dist(c)<16&&![.25,.5,.75].some(f=>blocked(c.x+(p.x-c.x)*f,c.z+(p.z-c.z)*f));
+  if(!near&&Math.hypot(way.x-c.x,way.z-c.z)<.8){
+    const x=node(way.x),z=node(way.z);
+    way=[[G,0],[-G,0],[0,G],[0,-G]].map(([a,b])=>({x:x+a,z:z+b})).filter(n=>Math.abs(n.x)<=72&&Math.abs(n.z)<=72).sort((a,b)=>dist(a)-dist(b))[0]}
+  const t=near?p:way,dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,21*dt);
+  c.x+=dx/d*s;c.z+=dz/d*s;cop.rotation.y=Math.atan2(dx,dz);
+  if(dist(c)<3.4){money=Math.max(0,money-15);rep-=10;speed=0;endChase('„Allgemeine Verkehrskontrolle.“ 15 € weg.')}
+  else if(chase<=0||dist(c)>95)endChase('Polizei abgehängt. Opa schreibt ans Ordnungsamt.')}
+let run=false,money,rep,time,speed,ang,turbo,order,mama,mamaIn,toastT;
+function say(t){$('msg').textContent=t;$('msg').style.opacity=1;toastT=2.6}
+function reset(){money=0;rep=50;time=120;speed=0;ang=0;turbo=0;order=null;mama=0;mamaIn=30;car.position.set(0,0,0);chase=parked=load=0;calm=3;cop.visible=false;say('Ilk Bestellung: ab zum Döner!');run=true}
+$('go').onclick=()=>{$('start').style.display='none';reset()};
+const K={},map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{K[map[e.code]]=0});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>K[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=0});
+addEventListener('contextmenu',e=>e.preventDefault());
+
+const dist=p=>Math.hypot(p.x-car.position.x,p.z-car.position.z);
+function step(dt){
+  time-=dt;turbo-=dt;
+  const max=turbo>0?38:24;
+  speed+=((K.u?40:0)-(K.d?45:0))*dt;speed*=1-(K.u?.3:1.4)*dt;speed=Math.max(-10,Math.min(max,speed));
+  ang+=((K.l?1:0)-(K.r?1:0))*2.4*dt*Math.max(-1,Math.min(1,speed/8));
+  const p=car.position,ox=p.x,oz=p.z;
+  p.x+=Math.sin(ang)*speed*dt;p.z+=Math.cos(ang)*speed*dt;car.rotation.y=ang;
+  if(Math.abs(p.x)>LIM-2||Math.abs(p.z)>LIM-2||walls.some(([x,z,h])=>Math.abs(p.x-x)<h+1.4&&Math.abs(p.z-z)<h+1.4)){
+    p.x=ox;p.z=oz;if(Math.abs(speed)>14){rep-=3;say(pick(['Lan, die Felgen!','Abi, das war Mauer.','Werkstatt-Mehmet freut sich.']))}speed*=-.3}
+  nazar.forEach(m=>{m.rotation.y+=dt*2;if(dist(m.position)<3){rep+=5;say('Nazar eingesammelt. Maşallah.');place(m)}});
+  cay.forEach(m=>{if(dist(m.position)<3){turbo=5;say('Çay getrunken. TURBO!');place(m)}});
+  amca.forEach(a=>{const u=a.userData;u.cd-=dt;a.position.z+=u.v*dt;if(Math.abs(a.position.z)>LIM)u.v*=-1;
+    if(dist(a.position)<2.8){a.position.x+=a.position.x>p.x?3:-3;speed*=.4;if(u.cd<0){u.cd=2;rep-=8;say(pick(['Amca: „Eşşek oğlu!“','Amca: „Ich kenn deinen Vater!“','Teyze schreibt schon in die Familiengruppe.']))}}});
+  if(mama>0){mama-=dt;if(mama<=0){rep-=20;mamaIn=35;say('Brot vergessen. Terlik fliegt.')}
+    else if(dist(bakery)<4){mama=0;mamaIn=40;rep+=15;time+=10;say('Brot geholt. Guter Sohn.')}}
+  else{mamaIn-=dt;if(mamaIn<=0){mama=25;say(pick(['📞 Mama: „Oğlum, ekmek al!“','📞 Mama: „Wo bist du? Brot!“','📞 Mama: „Dein Cousin hätte längst Brot geholt.“']))}}
+  police(dt);
+  const goal=order||shop,waiting=dist(goal)<5&&Math.abs(speed)<3;
+  load=waiting?load+dt:0;
+  if(load>1.8){load=0;
+    if(!order){order=spot();say(pick(['Einmal mit alles, los!','Ohne Zwiebeln, Bruder, er hat Date.','Kunde wartet seit gestern.']))}
+    else{const tip=10+(rep>60?5:0);money+=tip;time+=20;rep+=4;order=null;say('Geliefert: +'+tip+' €. Eyvallah!')}}
+  const t=mama>0?bakery:order||shop;
+  beam.position.set(t.x,15,t.z);
+  arrow.position.set(p.x,4.5,p.z);arrow.lookAt(t.x,4.5,t.z);
+  rep=Math.max(0,Math.min(100,rep));
+  $('money').textContent=money+' €';$('rep').textContent='Respekt '+Math.round(rep);$('time').textContent=Math.max(0,Math.ceil(time))+' s';
+  $('job').textContent=(chase?'🚓 POLIZEI! Gib Gas. ':'')+(load?(order?'Übergabe':'Döner wird gemacht')+' … stehen bleiben':mama>0?'Brot beim Fırın holen: '+Math.ceil(mama)+' s':order?'Döner zum gelben Licht bringen und anhalten':'Döner abholen: beim Laden anhalten');
+  if(time<=0||rep<=0){run=false;$('end').textContent=(rep<=0?'Respekt auf null. Die ganze Straße redet. ':'Feierabend. ')+'Verdient: '+money+' €.';$('go').textContent='Nochmal, yallah';$('start').style.display='flex'}
+}
+let last=0;
+ren.setAnimationLoop(t=>{
+  const dt=Math.min((t-last)/1000,.05);last=t;
+  if(run){step(dt);toastT-=dt;if(toastT<0)$('msg').style.opacity=0}
+  cam.position.set(car.position.x-Math.sin(ang||0)*13,9,car.position.z-Math.cos(ang||0)*13);
+  cam.lookAt(car.position.x,2,car.position.z);ren.render(scene,cam);
+});
+</script>
+</body>
+</html>
