@@ -19,6 +19,7 @@ canvas{display:block;position:fixed;inset:0}
 #pad div{display:flex;gap:10px}
 button{font:400 20px Bungee,system-ui;border:0;border-radius:14px;background:var(--blue);color:#fff;min-width:66px;height:66px;touch-action:none}
 button:focus-visible{outline:3px solid var(--teal)}
+#pad button{min-width:48px}
 #start{z-index:3;inset:0;background:#1b3fa0;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:14px}
 h1{font:400 clamp(34px,10vw,72px)/1.05 Bungee,system-ui;margin:0}
 #start p{margin:0;max-width:34em}
@@ -28,7 +29,7 @@ h1{font:400 clamp(34px,10vw,72px)/1.05 Bungee,system-ui;margin:0}
 <body>
 <div id="hud"><span id="money"></span><span id="rep"></span><span id="time"></span><button id="mute" aria-label="Ton an oder aus" style="min-width:32px;height:28px;font-size:16px;margin-left:auto">🔊</button><span id="job"></span></div>
 <div id="msg" role="status"></div>
-<div id="pad"><div><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><button id="horn" aria-label="Hupe">📯</button><div><button data-k="d" aria-label="Bremse">▼</button><button data-k="u" aria-label="Gas">▲</button></div></div>
+<div id="pad"><div><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><button id="use" aria-label="Ein- oder aussteigen">E</button><button id="horn" aria-label="Hupe">📯</button><div><button data-k="d" aria-label="Bremse">▼</button><button data-k="u" aria-label="Gas">▲</button></div></div>
 <div id="start">
 <h1>Bruder,<br>mach klar</h1>
 <p id="end">Hol Döner beim roten Laden (anhalten!), liefer ihn zum gelben Licht. Steh nicht vor Omas und Opas Fenster rum, die rufen die Polizei. Nazar-Perlen geben Respekt, Çay gibt Turbo. Wenn Mama anruft: Brot. Sofort.</p>
@@ -66,7 +67,7 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
 const unit=new THREE.BoxGeometry(1,1,1),glow=c=>new THREE.MeshBasicMaterial({color:c});
 function inst(list,m){const im=new THREE.InstancedMesh(unit,m,list.length),t=new THREE.Matrix4();list.forEach(([x,y,z,w,h,d],i)=>im.setMatrixAt(i,t.makeScale(w,h,d).setPosition(x,y,z)));scene.add(im)}
 inst(win,glow('#ffdf8a'));inst(dark,mat('#2b3350'));inst(bal,mat('#8d5a44'));inst(dish,mat('#e8e8e8'));
-const dash=[],curb=[],pole=[],lamp=[],trunk=[],leaf=[],body=[[],[],[]],roofs=[],tyre=[];
+const dash=[],curb=[],pole=[],lamp=[],trunk=[],leaf=[],parks=[];
 for(let l=-72;l<=72;l+=36)for(let f=-75;f<=75;f+=6){if(Math.abs(f-Math.round(f/36)*36)<8)continue;dash.push([l,.03,f,.3,.04,3],[f,.03,l,3,.04,.3])}
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const x=(i-1.5)*G,z=(j-1.5)*G;
@@ -74,9 +75,8 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
     curb.push([x+s*11.9,.2,z,.3,.25,24],[x,.2,z+s*11.9,24,.25,.3]);
     pole.push([x,2.5,z+s*11.3,.2,5,.2]);lamp.push([x,5,z+s*11.3,.9,.35,.9]);
     for(const q of[-9,9]){trunk.push([x+s*10.7,1,z+q,.35,2,.35]);leaf.push([x+s*10.7,2.8,z+q,1.8,1.8,1.8])}}
-  if(i!==1||j!==1){const cx=x+10.8,cz=z+R(-4,4);body[(i+j)%3].push([cx,.8,cz,1.7,.7,3.6]);roofs.push([cx,1.4,cz-.3,1.5,.6,1.8]);for(const q of[-1.2,1.2])tyre.push([cx,.45,cz+q,1.85,.6,.6])}}
+  if(i!==1||j!==1)parks.push([x+10.8,z+R(-4,4)])}
 inst(dash,glow('#f6f4ee'));inst(curb,mat('#8f8a80'));inst(pole,mat('#2a2d3a'));inst(lamp,glow('#fff1b0'));inst(trunk,mat('#6b4a2f'));inst(leaf,mat('#2f7d55'));
-body.forEach((l,i)=>inst(l,mat(['#b33a3a','#c9c9d1','#3f7f7a'][i])));inst(roofs,mat('#27304a'));inst(tyre,mat('#111111'));
 inst([[-7.6,1,-18,1.4,1.8,5]],mat('#f6f4ee'));inst([[-7.3,3.7,-18,2.6,.25,6.4]],mat('#d7392f'));inst([[-6.1,3.45,-18,.15,.15,6.4],[-6.1,4,-18,.15,.15,6.4]],glow('#ff4fd8'));
 const spit=new THREE.Mesh(new THREE.CylinderGeometry(.75,.35,1.6,7),mat('#a9602b'));spit.position.set(-7.4,2.7,-18);scene.add(spit);
 function sign(text,bg,x,z){
@@ -109,7 +109,7 @@ function extras(dt,t){
   g.fillStyle='#4a4d5e';g.fillRect(0,0,220,220);g.fillStyle='#cfc6b4';
   for(let i=0;i<N;i++)for(let j=0;j<N;j++)g.fillRect(P((i-1.5)*G)-15,P((j-1.5)*G)-15,30,30);
   const dot=(o,c,r)=>{g.fillStyle=c;g.beginPath();g.arc(P(o.x),P(o.z),r,0,7);g.fill()};
-  dot(shop,'#d7392f',6);dot(t,'#ffd400',7);if(mama>0)dot(bakery,'#8a5a2b',8);if(chase)dot(cop.position,'#ffffff',8);if(bmw.visible)dot(bmw.position,'#1257d6',9);dot(car.position,'#14151c',7)}
+  dot(shop,'#d7392f',6);dot(t,'#ffd400',7);if(mama>0)dot(bakery,'#8a5a2b',8);if(chase)dot(cop.position,'#ffffff',8);if(bmw.visible)dot(bmw.position,'#1257d6',9);dot(car.position,'#14151c',7);if(foot)dot(man.position,'#ff4fd8',7)}
 for(const x of[-.7,.7]){box(.6,.25,.1,'#fff6c0',x,1,2.32,car);box(.6,.25,.1,'#ff3b30',x,1,-2.32,car)}
 
 const road=()=>{const l=(Math.floor(R(0,3))-1)*G,f=R(-60,60);return Math.random()<.5?[l,f]:[f,l]};
@@ -125,7 +125,7 @@ const beam=item(new THREE.CylinderGeometry(1.6,1.6,30,16,1,true),'#ffd400');
 beam.material=new THREE.MeshBasicMaterial({color:'#ffd400',transparent:true,opacity:.45,side:THREE.DoubleSide});
 const arrow=item(new THREE.ConeGeometry(.6,1.8,8),'#ffd400');arrow.geometry.rotateX(Math.PI/2);
 
-const watchers=[[-8.4,-13,1,0],[23,-27.6,0,-1],[-23,-8.4,0,1],[27.6,23,1,0],[-27.6,23,-1,0],[8.4,49,-1,0],[44.4,-13,-1,0],[-44.4,23,1,0]].map(([x,z,dx,dz])=>{
+const watchers=[[-8.4,13,1,0],[23,-27.6,0,-1],[-23,-8.4,0,1],[27.6,23,1,0],[-27.6,23,-1,0],[8.4,49,-1,0],[44.4,-13,-1,0],[-44.4,23,1,0]].map(([x,z,dx,dz])=>{
   const g=new THREE.Group();g.position.set(x,3.4,z);g.rotation.y=Math.atan2(dx,dz);scene.add(g);
   box(2.6,2.4,.3,'#5a3b28',0,0,0,g);box(2.1,1.9,.32,'#ffe9a3',0,0,0,g);box(.9,.9,.6,'#f1c4a0',0,0,.3,g);box(1,.3,.7,'#e8e8e8',0,.55,.3,g);box(.8,.15,.1,'#222',0,.1,.62,g);box(2.8,.4,.9,'#c93a5b',0,-1.1,.4,g);
   return{x:x+dx*2,z:z+dz*2,n:Math.random()<.5?'Oma Erna':'Opa Günther'}});
@@ -136,7 +136,7 @@ const blocked=(x,z)=>walls.some(([a,b,h])=>Math.abs(x-a)<h+1.2&&Math.abs(z-b)<h+
 const node=v=>Math.max(-72,Math.min(72,Math.round(v/G)*G));
 let chase=0,parked=0,calm=0,load=0,way=null;
 function callCops(who){
-  const x=node(car.position.x),z=node(car.position.z);
+  const x=node(pos().x),z=node(pos().z);
   cop.position.set(x>0?x-72:x+72,0,z);way={x:cop.position.x,z};chase=18;cop.visible=true;
   say(who+L(': „Ich hab die Polizei gerufen! Sie parken FALSCH!“',': “I called the police! You are parked WRONG!”'))}
 function endChase(t){chase=0;calm=8;cop.visible=false;say(t)}
@@ -144,7 +144,7 @@ function police(dt){
   const p=car.position,c=cop.position;
   calm-=dt;
   if(!chase){
-    const w=Math.abs(speed)<2&&calm<=0&&watchers.find(w=>dist(w)<12);
+    const w=!foot&&Math.abs(speed)<2&&calm<=0&&watchers.find(w=>dist(w)<12);
     parked=w?parked+dt:0;
     if(parked>1.2){parked=0;callCops(w.n)}
     return}
@@ -160,7 +160,7 @@ function audio(){
   master.gain.value=muted?0:.7;ac.resume();next=ac.currentTime}
 function sound(){
   const t=ac.currentTime;
-  engine[0].frequency.value=45+Math.abs(speed)*4;engine[1].gain.value=.05;
+  engine[0].frequency.value=45+Math.abs(speed)*4;engine[1].gain.value=foot?0:.05;
   siren.frequency.value=t%1<.5?660:880;sg.gain.value=chase?.05:0;
   if(next<t)next=t;
   while(next<t+.2){const m=[0,1,2,3,4,3,2,1,4,5,4,3,2,1,0,-1,7,6,5,4,5,4,2,-1,3,2,1,2,0,0,0,-1][note++%32];
@@ -177,7 +177,7 @@ let lang='de',caught=false,bway=null;
 const L=(de,en)=>lang==='de'?de:en,fmt=()=>L(money.toFixed(2).replace('.',',')+' €','€'+money.toFixed(2));
 const EN={'Ilk Bestellung: ab zum Döner!':'Ilk order, bro: go to the döner shop!','Lan, die Felgen!':'Lan, my rims!','Abi, das war Mauer.':'Abi, that was a wall.','Werkstatt-Murat freut sich.':'Murat from the garage is happy.','Nazar eingesammelt. Maşallah.':'Nazar collected. Maşallah.','Çay getrunken. TURBO!':'Çay chugged. TURBO!','Amca: „Eşşek oğlu!“':'Amca: “Eşşek oğlu!”','Amca: „Ich kenn deinen Vater!“':'Amca: “I know your baba!”','Teyze schreibt schon in die Familiengruppe.':'Teyze is already typing in the family chat.','Brot vergessen. Terlik fliegt.':'No bread. Incoming terlik.','Brot geholt. Guter Sohn.':'Bread secured. Good son.','📞 Mama: „Oğlum, ekmek al!“':'📞 Anne: “Oğlum, ekmek al!”','📞 Mama: „Wo bist du? Brot!“':'📞 Anne: “Nerdesin? Bread!”','📞 Mama: „Dein Cousin hätte längst Brot geholt.“':'📞 Anne: “Your cousin would be back already.”','Einmal mit alles, los!':'One with everything, hadi!','Ohne Zwiebeln, Bruder, er hat Date.':'No onions, abi, he has a date.','Kunde wartet seit gestern.':'Customer is waiting since yesterday.','Polizei abgehängt. Opa schreibt ans Ordnungsamt.':'Lost the cops. Opa is emailing city hall.'};
 function drive(o,w,v,dt){
-  const p=car.position,c=o.position;
+  const p=pos(),c=o.position;
   const near=dist(c)<16&&![.25,.5,.75].some(f=>blocked(c.x+(p.x-c.x)*f,c.z+(p.z-c.z)*f));
   if(!near&&Math.hypot(w.x-c.x,w.z-c.z)<.8){const x=node(w.x),z=node(w.z);w=[[G,0],[-G,0],[0,G],[0,-G]].map(([a,b])=>({x:x+a,z:z+b})).filter(n=>Math.abs(n.x)<=72&&Math.abs(n.z)<=72).sort((a,b)=>dist(a)-dist(b))[0]}
   const t=near?p:w,dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,v*dt);
@@ -187,14 +187,14 @@ box(2.5,.8,5,'#1257d6',0,.9,0,bmw);box(2.2,.8,2.4,'#1257d6',0,1.65,-.3,bmw);box(
 for(const x of[-1.25,1.25])for(const z of[-1.6,1.6])box(.4,.9,.9,'#000',x,.5,z,bmw);
 function bros(dt){
   if(money>=0){if(bmw.visible){bmw.visible=false;say(L('Schulden weg. Mehmets Brüder drehen ab.','Debt paid. Mehmet’s brothers turn around.'))}return}
-  if(!bmw.visible){const x=node(car.position.x),z=node(car.position.z);bmw.position.set(x>0?x-72:x+72,0,z);bway={x:bmw.position.x,z};bmw.visible=true;honk();
+  if(!bmw.visible){const x=node(pos().x),z=node(pos().z);bmw.position.set(x>0?x-72:x+72,0,z);bway={x:bmw.position.x,z};bmw.visible=true;honk();
     say(L('Boss Mehmet: „Du schuldest mir Geld, lan!“ Blauer 5er im Anflug.','Boss Mehmet: “You owe me money, lan!” Blue 5 series incoming.'))}
   bway=drive(bmw,bway,19,dt);
   if(dist(bmw.position)<3.6)caught=true}
 function setLang(l){lang=l;
   document.querySelector('h1').innerHTML=L('Bruder,<br>mach klar','Abi,<br>sort it out');
   $('end').textContent=L('Hol Döner beim roten Laden (anhalten!), liefer ihn zum gelben Licht. Falsch parken vor Omas Fenster ruft die Polizei. Bist du im Minus, kommen Mehmets Brüder.','Grab döner at the red shop (stop!), drop it at the yellow light. Park under Oma’s window and she calls the cops. Go into debt and Mehmet’s brothers come.');
-  $('keys').textContent=L('Pfeiltasten oder WASD, H hupt, am Handy die Knöpfe.','Arrows or WASD, H honks, buttons on mobile.');
+  $('keys').textContent=L('Pfeiltasten oder WASD, E steigt aus und klaut, H hupt.','Arrows or WASD, E to get out and steal, H honks.');
   $('go').textContent=L('Vallah los','Vallah, let’s go');
   for(const k of['de','en'])$(k).style.opacity=k===l?1:.45}
 $('de').onclick=()=>setLang('de');$('en').onclick=()=>setLang('en');setLang('de');
@@ -211,9 +211,39 @@ function tickBlocks(dt){
     if(!b.on&&dist(b)>6){b.on=true;b.g.visible=true}
     b.t-=dt;if(b.t>0)return true;scene.remove(b.g);return false})}
 function clearBlocks(){blocks.forEach(b=>scene.remove(b.g));blocks=[];hits=0}
+let foot=false;
+const pos=()=>foot?man.position:car.position;
+const man=new THREE.Group();scene.add(man);man.visible=false;
+box(1,1.3,.6,'#111318',0,1.55,0,man);box(1.05,.18,.65,'#f6f4ee',0,1.9,0,man);box(.65,.65,.65,'#d9a77c',0,2.55,0,man);box(.72,.22,.8,'#d7392f',0,2.95,.08,man);box(.7,.3,.2,'#8a5a2b',.1,1.35,.4,man);
+for(const x of[-.27,.27]){box(.4,.9,.45,'#111318',x,.45,0,man);box(.45,.2,.65,'#ffffff',x,.1,.08,man)}
+const paint=car.children.filter(m=>m.material.color.getHex()===0x14151c),setPaint=c=>paint.forEach(m=>m.material.color.set(c));
+const rides=[...parks.map(([x,z],i)=>({x,z,c:['#b33a3a','#c9c9d1','#3f7f7a','#e8b04b'][i%4]})),{x:-7.2,z:-26,c:'#1257d6',boss:true}].map(r=>{
+  const g=new THREE.Group();scene.add(g);const b=[box(1.9,.7,4,r.c,0,.85,0,g),box(1.7,.6,1.9,r.c,0,1.5,-.3,g)];box(1.75,.35,1.6,'#27304a',0,1.55,-.3,g);for(const q of[-1.3,1.3])box(2.05,.65,.7,'#111111',0,.45,q,g);
+  return{...r,g,b,init:{...r}}});
+function place2(r,x,z,rot,c){r.g.position.set(x,0,z);r.g.rotation.y=rot;r.c=c;r.b.forEach(m=>m.material.color.set(c))}
+function resetRides(){foot=false;man.visible=false;setPaint('#14151c');car.rotation.y=0;rides.forEach(r=>{place2(r,r.init.x,r.init.z,0,r.init.c);r.mine=false;r.boss=r.init.boss})}
+function use(){
+  if(!run)return;
+  if(!foot){
+    if(Math.abs(speed)>4)return say(L('Erst bremsen, Bruder.','Brake first, bro.'));
+    let x=car.position.x-Math.cos(ang)*2.6,z=car.position.z+Math.sin(ang)*2.6;
+    if(walls.some(([a,b,h])=>Math.abs(x-a)<h-.8&&Math.abs(z-b)<h-.8)){x=car.position.x;z=car.position.z}
+    foot=true;speed=0;man.position.set(x,0,z);man.rotation.y=ang;man.visible=true;return say(L('Zu Fuß. E neben einem Auto: einsteigen oder klauen.','On foot. E next to a car: get in or steal it.'))}
+  if(dist(car.position)<4.5){foot=false;man.visible=false;ang=car.rotation.y;speed=0;return}
+  const r=rides.find(r=>dist(r.g.position)<4.5);
+  if(!r)return say(L('Kein Auto in der Nähe.','No car nearby.'));
+  const own=r.mine,boss=r.boss,old=[car.position.x,car.position.z,car.rotation.y,'#'+paint[0].material.color.getHexString()];
+  let{x,z}=r.g.position;const rot=r.g.rotation.y;
+  const w=walls.find(([a,b,h])=>Math.abs(x-a)<h+1.4&&Math.abs(z-b)<h+1.4);
+  if(w){const[a,b,h]=w;if(Math.abs(x-a)>Math.abs(z-b))x=a+Math.sign(x-a)*(h+1.7);else z=b+Math.sign(z-b)*(h+1.7)}
+  setPaint(r.c);car.position.set(x,0,z);car.rotation.y=ang=rot;foot=false;man.visible=false;speed=0;
+  place2(r,...old);r.mine=true;r.boss=false;
+  if(boss){money-=100;say(L('Du hast Mehmets 5er geklaut. Er stellt dir 100 € in Rechnung.','You stole Mehmet’s 5 series. He bills you €100.'))}
+  else if(!own){rep-=4;if(!chase)callCops('');say(L('„Mein Auto, lan!“ Jemand ruft die Polizei.','“My car, lan!” Someone is calling the police.'))}}
+$('use').onclick=use;addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)use()});
 let run=false,money,rep,time,speed,ang,turbo,order,mama,mamaIn,toastT;
 function say(t){$('msg').textContent=EN[t]&&lang==='en'?EN[t]:t;$('msg').style.opacity=1;toastT=2.6}
-function reset(){money=38.21;caught=false;bmw.visible=false;rep=50;time=120;speed=0;ang=0;turbo=0;order=null;mama=0;mamaIn=30;car.position.set(0,0,0);skid.forEach(m=>m.visible=false);chase=parked=load=0;calm=3;cop.visible=false;clearBlocks();say('Ilk Bestellung: ab zum Döner!');run=true}
+function reset(){money=38.21;caught=false;bmw.visible=false;rep=50;time=120;speed=0;ang=0;turbo=0;order=null;mama=0;mamaIn=30;car.position.set(0,0,0);resetRides();skid.forEach(m=>m.visible=false);chase=parked=load=0;calm=3;cop.visible=false;clearBlocks();say('Ilk Bestellung: ab zum Döner!');run=true}
 $('go').onclick=()=>{$('start').style.display='none';audio();reset()};
 const K={},map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
 addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault()}});
@@ -221,20 +251,21 @@ addEventListener('keyup',e=>{K[map[e.code]]=0});
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>K[k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=0});
 addEventListener('contextmenu',e=>e.preventDefault());
 
-const dist=p=>Math.hypot(p.x-car.position.x,p.z-car.position.z);
+const dist=p=>Math.hypot(p.x-pos().x,p.z-pos().z);
 function step(dt){
   time-=dt;turbo-=dt;
   const max=turbo>0?38:24;
-  speed+=((K.u?40:0)-(K.d?45:0))*dt;speed*=1-(K.u?.3:1.4)*dt;speed=Math.max(-10,Math.min(max,speed));
-  ang+=((K.l?1:0)-(K.r?1:0))*2.4*dt*Math.max(-1,Math.min(1,speed/8));
-  const p=car.position,ox=p.x,oz=p.z;
-  p.x+=Math.sin(ang)*speed*dt;p.z+=Math.cos(ang)*speed*dt;car.rotation.y=ang;
-  if(Math.abs(p.x)>LIM-2||Math.abs(p.z)>LIM-2||walls.some(([x,z,h])=>Math.abs(p.x-x)<h+1.4&&Math.abs(p.z-z)<h+1.4)||blocks.some(b=>b.on&&Math.hypot(p.x-b.x,p.z-b.z)<4.5)){
+  if(foot){speed=K.u?(turbo>0?14:9):K.d?-5:0;ang+=((K.l?1:0)-(K.r?1:0))*3*dt}
+  else{speed+=((K.u?40:0)-(K.d?45:0))*dt;speed*=1-(K.u?.3:1.4)*dt;speed=Math.max(-10,Math.min(max,speed));
+  ang+=((K.l?1:0)-(K.r?1:0))*2.4*dt*Math.max(-1,Math.min(1,speed/8))}
+  const p=pos(),ox=p.x,oz=p.z,pad=foot?-.8:1.4;
+  p.x+=Math.sin(ang)*speed*dt;p.z+=Math.cos(ang)*speed*dt;(foot?man:car).rotation.y=ang;
+  if(Math.abs(p.x)>LIM-2||Math.abs(p.z)>LIM-2||walls.some(([x,z,h])=>Math.abs(p.x-x)<h+pad&&Math.abs(p.z-z)<h+pad)||blocks.some(b=>b.on&&Math.hypot(p.x-b.x,p.z-b.z)<4.5)){
     p.x=ox;p.z=oz;if(Math.abs(speed)>14){rep-=3;say(pick(['Lan, die Felgen!','Abi, das war Mauer.','Werkstatt-Murat freut sich.']))}speed*=-.3}
   nazar.forEach(m=>{m.rotation.y+=dt*2;if(dist(m.position)<3){rep+=5;say('Nazar eingesammelt. Maşallah.');place(m)}});
   cay.forEach(m=>{if(dist(m.position)<3){turbo=5;say('Çay getrunken. TURBO!');place(m)}});
   amca.forEach(a=>{const u=a.userData;u.cd-=dt;a.position.z+=u.v*dt;if(Math.abs(a.position.z)>LIM)u.v*=-1;
-    if(dist(a.position)<2.8){a.position.x+=a.position.x>p.x?3:-3;speed*=.4;if(u.cd<0&&Math.abs(speed)>2){u.cd=2;rep-=8;roadblock()}}});
+    if(dist(a.position)<2.8){a.position.x+=a.position.x>p.x?3:-3;speed*=.4;if(u.cd<0&&!foot&&Math.abs(speed)>2){u.cd=2;rep-=8;roadblock()}}});
   if(mama>0){mama-=dt;if(mama<=0){rep-=20;mamaIn=35;say('Brot vergessen. Terlik fliegt.')}
     else if(dist(bakery)<4){mama=0;mamaIn=40;rep+=15;time+=10;say('Brot geholt. Guter Sohn.')}}
   else{mamaIn-=dt;if(mamaIn<=0){mama=25;ring();say(pick(['📞 Mama: „Oğlum, ekmek al!“','📞 Mama: „Wo bist du? Brot!“','📞 Mama: „Dein Cousin hätte längst Brot geholt.“']))}}
@@ -256,8 +287,9 @@ let last=0;
 ren.setAnimationLoop(t=>{
   const dt=Math.min((t-last)/1000,.05);last=t;
   if(run){step(dt);toastT-=dt;if(toastT<0)$('msg').style.opacity=0}
-  cam.position.set(car.position.x-Math.sin(ang||0)*13,9,car.position.z-Math.cos(ang||0)*13);
-  cam.lookAt(car.position.x,2,car.position.z);ren.render(scene,cam);
+  const q=pos(),k=foot?7:13;
+  cam.position.set(q.x-Math.sin(ang||0)*k,foot?5:9,q.z-Math.cos(ang||0)*k);
+  cam.lookAt(q.x,2,q.z);ren.render(scene,cam);
 });
 </script>
 </body>
