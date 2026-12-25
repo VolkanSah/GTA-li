@@ -26,13 +26,14 @@ h1{font:400 clamp(34px,10vw,72px)/1.05 Bungee,system-ui;margin:0}
 </style>
 </head>
 <body>
-<div id="hud"><span id="money"></span><span id="rep"></span><span id="time"></span><span id="job"></span></div>
+<div id="hud"><span id="money"></span><span id="rep"></span><span id="time"></span><button id="mute" aria-label="Ton an oder aus" style="min-width:32px;height:28px;font-size:16px;margin-left:auto">🔊</button><span id="job"></span></div>
 <div id="msg" role="status"></div>
-<div id="pad"><div><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><div><button data-k="d" aria-label="Bremse">▼</button><button data-k="u" aria-label="Gas">▲</button></div></div>
+<div id="pad"><div><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><button id="horn" aria-label="Hupe">📯</button><div><button data-k="d" aria-label="Bremse">▼</button><button data-k="u" aria-label="Gas">▲</button></div></div>
 <div id="start">
 <h1>Bruder,<br>mach klar</h1>
 <p id="end">Hol Döner beim roten Laden (anhalten!), liefer ihn zum gelben Licht. Steh nicht vor Omas und Opas Fenster rum, die rufen die Polizei. Nazar-Perlen geben Respekt, Çay gibt Turbo. Wenn Mama anruft: Brot. Sofort.</p>
-<p>Pfeiltasten oder WASD, am Handy die Knöpfe.</p>
+<p id="keys"></p>
+<div style="display:flex;gap:10px"><button id="de" style="font-size:15px;height:44px;padding:0 14px;background:#101a3d">Deutsch-Türkçe</button><button id="en" style="font-size:15px;height:44px;padding:0 14px;background:#101a3d">English-Türkçe</button></div>
 <button id="go">Vallah los</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -100,7 +101,7 @@ let chase=0,parked=0,calm=0,load=0,way=null;
 function callCops(who){
   const x=node(car.position.x),z=node(car.position.z);
   cop.position.set(x>0?x-72:x+72,0,z);way={x:cop.position.x,z};chase=18;cop.visible=true;
-  say(who+': „Ich hab die Polizei gerufen! Sie parken FALSCH!“')}
+  say(who+L(': „Ich hab die Polizei gerufen! Sie parken FALSCH!“',': “I called the police! You are parked WRONG!”'))}
 function endChase(t){chase=0;calm=8;cop.visible=false;say(t)}
 function police(dt){
   const p=car.position,c=cop.position;
@@ -111,18 +112,72 @@ function police(dt){
     if(parked>1.2){parked=0;callCops(w.n)}
     return}
   chase-=dt;blue.material.color.set(chase*6%2<1?'#1e6bff':'#ff2d2d');
-  const near=dist(c)<16&&![.25,.5,.75].some(f=>blocked(c.x+(p.x-c.x)*f,c.z+(p.z-c.z)*f));
-  if(!near&&Math.hypot(way.x-c.x,way.z-c.z)<.8){
-    const x=node(way.x),z=node(way.z);
-    way=[[G,0],[-G,0],[0,G],[0,-G]].map(([a,b])=>({x:x+a,z:z+b})).filter(n=>Math.abs(n.x)<=72&&Math.abs(n.z)<=72).sort((a,b)=>dist(a)-dist(b))[0]}
-  const t=near?p:way,dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,21*dt);
-  c.x+=dx/d*s;c.z+=dz/d*s;cop.rotation.y=Math.atan2(dx,dz);
-  if(dist(c)<3.4){money=Math.max(0,money-15);rep-=10;speed=0;endChase('„Allgemeine Verkehrskontrolle.“ 15 € weg.')}
+  way=drive(cop,way,21,dt);
+  if(dist(c)<3.4){money-=20;rep-=10;speed=0;endChase(L('„Allgemeine Verkehrskontrolle.“ 20 € weg.','“Routine traffic check.” €20 gone.'))}
   else if(chase<=0||dist(c)>95)endChase('Polizei abgehängt. Opa schreibt ans Ordnungsamt.')}
+let ac,master,engine,siren,sg,next=0,note=0,muted=false;
+function tone(f,t,d,v,type='square'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
+function drone(type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;g.gain.value=0;o.connect(g).connect(master);o.start();return[o,g]}
+function audio(){
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);engine=drone('sawtooth');[siren,sg]=drone('square')}
+  master.gain.value=muted?0:.7;ac.resume();next=ac.currentTime}
+function sound(){
+  const t=ac.currentTime;
+  engine[0].frequency.value=45+Math.abs(speed)*4;engine[1].gain.value=.05;
+  siren.frequency.value=t%1<.5?660:880;sg.gain.value=chase?.05:0;
+  if(next<t)next=t;
+  while(next<t+.2){const m=[0,1,2,3,4,3,2,1,4,5,4,3,2,1,0,-1,7,6,5,4,5,4,2,-1,3,2,1,2,0,0,0,-1][note++%32];
+    if(m>=0)tone([293.7,311.1,370,392,440,466.2,523.3,587.3][m],next,.3,.07,'sawtooth');
+    if(note%4==1)tone(73.4,next,.25,.25,'sine');
+    next+=.19}}
+const honk=()=>{if(run){tone(415,ac.currentTime,.45,.2);tone(523,ac.currentTime,.45,.2)}};
+const ring=()=>{for(let i=0;i<8;i++)tone(i%2?1319:1047,ac.currentTime+i*.11+(i>3?.3:0),.1,.15)};
+function mute(){muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(master)master.gain.value=muted?0:.7}
+$('horn').onpointerdown=honk;$('mute').onclick=mute;
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyH')honk();if(e.code==='KeyM')mute()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden||!run?ac.suspend():ac.resume()});
+let lang='de',caught=false,bway=null;
+const L=(de,en)=>lang==='de'?de:en,fmt=()=>L(money.toFixed(2).replace('.',',')+' €','€'+money.toFixed(2));
+const EN={'Ilk Bestellung: ab zum Döner!':'Ilk order, bro: go to the döner shop!','Lan, die Felgen!':'Lan, my rims!','Abi, das war Mauer.':'Abi, that was a wall.','Werkstatt-Murat freut sich.':'Murat from the garage is happy.','Nazar eingesammelt. Maşallah.':'Nazar collected. Maşallah.','Çay getrunken. TURBO!':'Çay chugged. TURBO!','Amca: „Eşşek oğlu!“':'Amca: “Eşşek oğlu!”','Amca: „Ich kenn deinen Vater!“':'Amca: “I know your baba!”','Teyze schreibt schon in die Familiengruppe.':'Teyze is already typing in the family chat.','Brot vergessen. Terlik fliegt.':'No bread. Incoming terlik.','Brot geholt. Guter Sohn.':'Bread secured. Good son.','📞 Mama: „Oğlum, ekmek al!“':'📞 Anne: “Oğlum, ekmek al!”','📞 Mama: „Wo bist du? Brot!“':'📞 Anne: “Nerdesin? Bread!”','📞 Mama: „Dein Cousin hätte längst Brot geholt.“':'📞 Anne: “Your cousin would be back already.”','Einmal mit alles, los!':'One with everything, hadi!','Ohne Zwiebeln, Bruder, er hat Date.':'No onions, abi, he has a date.','Kunde wartet seit gestern.':'Customer is waiting since yesterday.','Polizei abgehängt. Opa schreibt ans Ordnungsamt.':'Lost the cops. Opa is emailing city hall.'};
+function drive(o,w,v,dt){
+  const p=car.position,c=o.position;
+  const near=dist(c)<16&&![.25,.5,.75].some(f=>blocked(c.x+(p.x-c.x)*f,c.z+(p.z-c.z)*f));
+  if(!near&&Math.hypot(w.x-c.x,w.z-c.z)<.8){const x=node(w.x),z=node(w.z);w=[[G,0],[-G,0],[0,G],[0,-G]].map(([a,b])=>({x:x+a,z:z+b})).filter(n=>Math.abs(n.x)<=72&&Math.abs(n.z)<=72).sort((a,b)=>dist(a)-dist(b))[0]}
+  const t=near?p:w,dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz)||1,s=Math.min(d,v*dt);
+  c.x+=dx/d*s;c.z+=dz/d*s;o.rotation.y=Math.atan2(dx,dz);return w}
+const bmw=new THREE.Group();scene.add(bmw);bmw.visible=false;
+box(2.5,.8,5,'#1257d6',0,.9,0,bmw);box(2.2,.8,2.4,'#1257d6',0,1.65,-.3,bmw);box(2.25,.5,2,'#0b0f1a',0,1.7,-.3,bmw);
+for(const x of[-1.25,1.25])for(const z of[-1.6,1.6])box(.4,.9,.9,'#000',x,.5,z,bmw);
+function bros(dt){
+  if(money>=0){if(bmw.visible){bmw.visible=false;say(L('Schulden weg. Mehmets Brüder drehen ab.','Debt paid. Mehmet’s brothers turn around.'))}return}
+  if(!bmw.visible){const x=node(car.position.x),z=node(car.position.z);bmw.position.set(x>0?x-72:x+72,0,z);bway={x:bmw.position.x,z};bmw.visible=true;honk();
+    say(L('Boss Mehmet: „Du schuldest mir Geld, lan!“ Blauer 5er im Anflug.','Boss Mehmet: “You owe me money, lan!” Blue 5 series incoming.'))}
+  bway=drive(bmw,bway,19,dt);
+  if(dist(bmw.position)<3.6)caught=true}
+function setLang(l){lang=l;
+  document.querySelector('h1').innerHTML=L('Bruder,<br>mach klar','Abi,<br>sort it out');
+  $('end').textContent=L('Hol Döner beim roten Laden (anhalten!), liefer ihn zum gelben Licht. Falsch parken vor Omas Fenster ruft die Polizei. Bist du im Minus, kommen Mehmets Brüder.','Grab döner at the red shop (stop!), drop it at the yellow light. Park under Oma’s window and she calls the cops. Go into debt and Mehmet’s brothers come.');
+  $('keys').textContent=L('Pfeiltasten oder WASD, H hupt, am Handy die Knöpfe.','Arrows or WASD, H honks, buttons on mobile.');
+  $('go').textContent=L('Vallah los','Vallah, let’s go');
+  for(const k of['de','en'])$(k).style.opacity=k===l?1:.45}
+$('de').onclick=()=>setLang('de');$('en').onclick=()=>setLang('en');setLang('de');
+let blocks=[],hits=0;
+function roadblock(){
+  const g=new THREE.Group(),x=car.position.x,z=car.position.z;g.position.set(x,0,z);g.visible=false;scene.add(g);
+  for(let i=-3;i<=3;i++){box(1,1,.6,i%2?'#ffffff':'#d7392f',i,.8,0,g);box(.6,1,1,i%2?'#ffffff':'#d7392f',0,.8,i,g)}
+  box(1.2,.5,1.2,'#1e6bff',0,1.9,0,g);
+  blocks.push({x,z,g,t:9,on:false});
+  if(++hits>1&&!chase){hits=0;callCops('');say(L('Zwei Leute angefahren. Jetzt jagt dich die Polizei. „Freiheit für die Rentenkasse, Bruder!“','Two people bumped. Now the cops are after you. “Freedom for the pension fund, bro!”'))}
+  else say(L('„Freiheit für die Rentenkasse, Bruder!“ Polizei sperrt die Stelle.','“Freedom for the pension fund, bro!” Police are sealing off the spot.'))}
+function tickBlocks(dt){
+  blocks=blocks.filter(b=>{
+    if(!b.on&&dist(b)>6){b.on=true;b.g.visible=true}
+    b.t-=dt;if(b.t>0)return true;scene.remove(b.g);return false})}
+function clearBlocks(){blocks.forEach(b=>scene.remove(b.g));blocks=[];hits=0}
 let run=false,money,rep,time,speed,ang,turbo,order,mama,mamaIn,toastT;
-function say(t){$('msg').textContent=t;$('msg').style.opacity=1;toastT=2.6}
-function reset(){money=0;rep=50;time=120;speed=0;ang=0;turbo=0;order=null;mama=0;mamaIn=30;car.position.set(0,0,0);chase=parked=load=0;calm=3;cop.visible=false;say('Ilk Bestellung: ab zum Döner!');run=true}
-$('go').onclick=()=>{$('start').style.display='none';reset()};
+function say(t){$('msg').textContent=EN[t]&&lang==='en'?EN[t]:t;$('msg').style.opacity=1;toastT=2.6}
+function reset(){money=38.21;caught=false;bmw.visible=false;rep=50;time=120;speed=0;ang=0;turbo=0;order=null;mama=0;mamaIn=30;car.position.set(0,0,0);chase=parked=load=0;calm=3;cop.visible=false;clearBlocks();say('Ilk Bestellung: ab zum Döner!');run=true}
+$('go').onclick=()=>{$('start').style.display='none';audio();reset()};
 const K={},map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
 addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{K[map[e.code]]=0});
@@ -137,28 +192,28 @@ function step(dt){
   ang+=((K.l?1:0)-(K.r?1:0))*2.4*dt*Math.max(-1,Math.min(1,speed/8));
   const p=car.position,ox=p.x,oz=p.z;
   p.x+=Math.sin(ang)*speed*dt;p.z+=Math.cos(ang)*speed*dt;car.rotation.y=ang;
-  if(Math.abs(p.x)>LIM-2||Math.abs(p.z)>LIM-2||walls.some(([x,z,h])=>Math.abs(p.x-x)<h+1.4&&Math.abs(p.z-z)<h+1.4)){
-    p.x=ox;p.z=oz;if(Math.abs(speed)>14){rep-=3;say(pick(['Lan, die Felgen!','Abi, das war Mauer.','Werkstatt-Mehmet freut sich.']))}speed*=-.3}
+  if(Math.abs(p.x)>LIM-2||Math.abs(p.z)>LIM-2||walls.some(([x,z,h])=>Math.abs(p.x-x)<h+1.4&&Math.abs(p.z-z)<h+1.4)||blocks.some(b=>b.on&&Math.hypot(p.x-b.x,p.z-b.z)<4.5)){
+    p.x=ox;p.z=oz;if(Math.abs(speed)>14){rep-=3;say(pick(['Lan, die Felgen!','Abi, das war Mauer.','Werkstatt-Murat freut sich.']))}speed*=-.3}
   nazar.forEach(m=>{m.rotation.y+=dt*2;if(dist(m.position)<3){rep+=5;say('Nazar eingesammelt. Maşallah.');place(m)}});
   cay.forEach(m=>{if(dist(m.position)<3){turbo=5;say('Çay getrunken. TURBO!');place(m)}});
   amca.forEach(a=>{const u=a.userData;u.cd-=dt;a.position.z+=u.v*dt;if(Math.abs(a.position.z)>LIM)u.v*=-1;
-    if(dist(a.position)<2.8){a.position.x+=a.position.x>p.x?3:-3;speed*=.4;if(u.cd<0){u.cd=2;rep-=8;say(pick(['Amca: „Eşşek oğlu!“','Amca: „Ich kenn deinen Vater!“','Teyze schreibt schon in die Familiengruppe.']))}}});
+    if(dist(a.position)<2.8){a.position.x+=a.position.x>p.x?3:-3;speed*=.4;if(u.cd<0&&Math.abs(speed)>2){u.cd=2;rep-=8;roadblock()}}});
   if(mama>0){mama-=dt;if(mama<=0){rep-=20;mamaIn=35;say('Brot vergessen. Terlik fliegt.')}
     else if(dist(bakery)<4){mama=0;mamaIn=40;rep+=15;time+=10;say('Brot geholt. Guter Sohn.')}}
-  else{mamaIn-=dt;if(mamaIn<=0){mama=25;say(pick(['📞 Mama: „Oğlum, ekmek al!“','📞 Mama: „Wo bist du? Brot!“','📞 Mama: „Dein Cousin hätte längst Brot geholt.“']))}}
-  police(dt);
+  else{mamaIn-=dt;if(mamaIn<=0){mama=25;ring();say(pick(['📞 Mama: „Oğlum, ekmek al!“','📞 Mama: „Wo bist du? Brot!“','📞 Mama: „Dein Cousin hätte längst Brot geholt.“']))}}
+  police(dt);bros(dt);tickBlocks(dt);sound();
   const goal=order||shop,waiting=dist(goal)<5&&Math.abs(speed)<3;
   load=waiting?load+dt:0;
   if(load>1.8){load=0;
     if(!order){order=spot();say(pick(['Einmal mit alles, los!','Ohne Zwiebeln, Bruder, er hat Date.','Kunde wartet seit gestern.']))}
-    else{const tip=10+(rep>60?5:0);money+=tip;time+=20;rep+=4;order=null;say('Geliefert: +'+tip+' €. Eyvallah!')}}
+    else{const tip=10+(rep>60?5:0);money+=tip;time+=20;rep+=4;order=null;say(L('Geliefert: +'+tip+' €. Eyvallah!','Delivered: +€'+tip+'. Eyvallah!'))}}
   const t=mama>0?bakery:order||shop;
   beam.position.set(t.x,15,t.z);
   arrow.position.set(p.x,4.5,p.z);arrow.lookAt(t.x,4.5,t.z);
   rep=Math.max(0,Math.min(100,rep));
-  $('money').textContent=money+' €';$('rep').textContent='Respekt '+Math.round(rep);$('time').textContent=Math.max(0,Math.ceil(time))+' s';
-  $('job').textContent=(chase?'🚓 POLIZEI! Gib Gas. ':'')+(load?(order?'Übergabe':'Döner wird gemacht')+' … stehen bleiben':mama>0?'Brot beim Fırın holen: '+Math.ceil(mama)+' s':order?'Döner zum gelben Licht bringen und anhalten':'Döner abholen: beim Laden anhalten');
-  if(time<=0||rep<=0){run=false;$('end').textContent=(rep<=0?'Respekt auf null. Die ganze Straße redet. ':'Feierabend. ')+'Verdient: '+money+' €.';$('go').textContent='Nochmal, yallah';$('start').style.display='flex'}
+  $('money').textContent=fmt();$('rep').textContent=L('Respekt ','Respect ')+Math.round(rep);$('time').textContent=Math.max(0,Math.ceil(time))+' s';
+  $('job').textContent=(bmw.visible?L('🔵 SCHULDEN! Liefern und wegbleiben. ','🔵 DEBT! Deliver and stay away. '):'')+(chase?L('🚓 POLIZEI! Gib Gas. ','🚓 POLICE! Floor it. '):'')+(load?(order?L('Übergabe','Handover'):L('Döner wird gemacht','Döner in progress'))+L(' … stehen bleiben',' … hold still'):mama>0?L('Brot beim Fırın holen: ','Get bread at the Fırın: ')+Math.ceil(mama)+' s':order?L('Döner zum gelben Licht bringen und anhalten','Take the döner to the yellow light and stop'):L('Döner abholen: beim Laden anhalten','Pick up döner: stop at the shop'));
+  if(time<=0||rep<=0||caught){run=false;ac.suspend();$('end').textContent=caught?L('GAME OVER. Mehmets Brüder haben dich. Der Dönerladen ist Kleinholz. Schulden: ','GAME OVER. Mehmet’s brothers got you. The döner shop is in pieces. Debt: ')+fmt():(rep<=0?L('Respekt auf null. Die ganze Straße redet. ','Respect zero. The whole street is talking. '):L('Feierabend. ','Shift over. '))+L('Auf Tasche: ','In your pocket: ')+fmt();$('go').textContent=L('Nochmal, yallah','Again, yallah');$('start').style.display='flex'}
 }
 let last=0;
 ren.setAnimationLoop(t=>{
