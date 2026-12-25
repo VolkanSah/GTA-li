@@ -2,6 +2,8 @@
 
 **Bruder, mach klar**
 
+![GTA 6 ALI](gtaali.jpeg)
+
 [Deutsch](#deutsch) | [English](#english) | [Türkçe](#türkçe)
 
 > Boss Mehmet: „Du schuldest mir Geld, lan!“ Blauer 5er im Anflug.
