@@ -1,5 +1,5 @@
 # GTA(li): GT for ALI
-> first version/parody
+> learning game technics
 
 **Bruder, mach klar**
 
