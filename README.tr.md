@@ -43,7 +43,7 @@ Tarayıcıda 3D mini oyun: Cebinde 38,21 €, eski bir 3 serisiyle döner dağı
 - Yaya olarak E tuşu ile yayalarla, döner ustasıyla ve fırıncıyla konuşabilirsin.
 - Space sert fren yapar. L farı açar veya kapatır. V normal kamera, spor kamerası ve geniş kamera arasında geçiş yapar. R arabayı en yakın yola koyar. P oyunu duraklatır.
 - Murat tamirhanesinde giriş yolundan garaja girip işaretli servis yerine park edersin. Orada bir panel açılır: Tamir 20 €, motor ayarı 60 €, boya 15 €. Sert çarpışmalar arabaya zarar verir ve en yüksek hızı düşürür. Motor ayarı en yüksek hızı artırır. Yüzde 40 altında kaput tüter. Her arabanın kendi durumu vardır. Yüzde 0 olduğunda motor artık çalışmaz.
-- Altı araba şehirde karşı trafik olarak sürer. Park halindeki arabalar ve trafikteki arabalar seninkine benzer, ama modifiyeli değildir. Küçük haritada polis ve Mehmet'in kardeşleri artık nokta olarak görünmez. Bu yüzden yola kendin dikkat etmelisin.
+- On dört araba şehirde karşı trafik olarak sürer. Birbirlerinin arkasında ve senin önünde fren yaparlar ve artık içlerinden geçemezsin. Park halindeki arabalar ve trafikteki arabalar seninkine benzer, ama modifiyeli değildir. Küçük haritada polis ve Mehmet'in kardeşleri artık nokta olarak görünmez. Bu yüzden yola kendin dikkat etmelisin.
 - Bazı teslimatlar şehrin güneyindeki köye gider. Oraya giden yol ormanın içinden geçer. Bu yolculuklar üç kat öder. Şehirdeki çok uzun yolculuklar iki kat öder.
 - Vardiya sadece beklediğin için bitmez. Süre bitince, saygı sıfır olunca, Mehmet'in kardeşleri seni yakalarsa veya 500 euroya ulaşırsan biter.
 
@@ -53,7 +53,7 @@ Oyun içi dil: Almanca-Türkçe veya İngilizce-Türkçe.
 
 Birinci sürümü tamamen Claude AI ile yazdım. Bunu grafikte görebilirsiniz. Şehir kutulardan oluşur ve insanlar da kutulardan yapılmıştır. Kurallar zaten hazırdı.
 
-İkinci sürüm daha sonra Arena içinde bir yapay zeka ile iyileştirildi. Birinci sürümdeki kurallar aynı kaldı. Dokular, gölgeler, ışık ve şekiller değişti. Polis arabası ve mavi 5 serisi tek bir fonksiyonla yapılır. Araban bir GLB dosyasından bir model yükler. Yüklemeden sonra park halindeki arabalar ve karşı trafikteki arabalar kendi renklerinde aynı gövdeyi alır, ama modifiye olmaz. Model koyu renge boyanır ve arkasına Türk plakası gelir. Model yüklenmezse derin jantlı, ön dudaklı ve arkada küçük spoilerlı yerleşik araba görünür kalır. Mehmet'in kardeşleri modifiye edilmiş mavi bir 5 serisi sürer. Şehrin çevresinde önünde çalılardan bir sıra olan bir orman vardır. Bu ormanda köknar ağaçları ve yuvarlak ağaçlar bulunur. Şehrin kenarı artık görünür. Güneye giden yol ormanın içinden dümdüz geçer ve sekiz evli küçük bir köye varır. Sonda dikdörtgen bir meydan ve kenarında bir çeşme vardır. Kuzeye, doğuya ve batıya da ormanın içinden yollar ikinci bir köy modülüne gider. Bu modül bir kez yapılmış, sonra döndürülmüş ve klonlanmıştır. Bir giriş yolu, 90 derecelik bir viraj, bir köy sokağı, evler ve çeşmeli küçük bir meydan vardır. Teslimatlar orada devam eder ve üç kat öder. Şehir küçük bir açık dünyaya dönüşür.
+İkinci sürüm daha sonra Arena içinde bir yapay zeka ile iyileştirildi. Birinci sürümdeki kurallar aynı kaldı. Dokular, gölgeler, ışık ve şekiller değişti. Polis arabası ve mavi 5 serisi tek bir fonksiyonla yapılır. Araban bir GLB dosyasından bir model yükler. Yüklemeden sonra park halindeki arabalar ve karşı trafikteki arabalar kendi renklerinde aynı gövdeyi alır, ama modifiye olmaz. Model koyu renge boyanır ve arkasına Türk plakası gelir. Model yüklenmezse derin jantlı, ön dudaklı ve arkada küçük spoilerlı yerleşik araba görünür kalır. Mehmet'in kardeşleri modifiye edilmiş mavi bir 5 serisi sürer. Şehrin çevresinde önünde çalılardan bir sıra olan bir orman vardır. Bu ormanda köknar ağaçları ve yuvarlak ağaçlar bulunur. Şehrin kenarı artık görünür. Güneye giden yol ormanın içinden dümdüz geçer ve sekiz evli küçük bir köye varır. Sonda dikdörtgen bir meydan ve kenarında bir çeşme vardır. Kuzeye, doğuya ve batıya da ormanın içinden yollar ikinci bir köy modülüne gider. Doğu köyü diğerlerinden daha uzakta durur. Bu modül bir kez yapılmış, sonra döndürülmüş ve klonlanmıştır. Bir giriş yolu, 90 derecelik bir viraj, bir köy sokağı, evler ve çeşmeli küçük bir meydan vardır. Teslimatlar orada devam eder ve üç kat öder. Şehir küçük bir açık dünyaya dönüşür.
 
 ### Ekran görüntüleri
 
@@ -61,6 +61,7 @@ Birinci sürümü tamamen Claude AI ile yazdım. Bunu grafikte görebilirsiniz. 
 ![Tamirhane paneli](screenshots/workshop-panel.png)
 ![Güneydeki köy](screenshots/village.png)
 ![Orman yolu](screenshots/forest-road.png)
+![Doğu köyüne orman yolu](screenshots/forest-east.png)
 ![Doğudaki köye viraj](screenshots/curve-village.png)
 ![Karşı trafik](screenshots/traffic.png)
 

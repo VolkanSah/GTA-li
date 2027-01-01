@@ -43,7 +43,7 @@ Das ist ein Showcase Projekt zum Lernen.
 - Zu Fuß kannst du mit der Taste E mit Fußgängern, dem Döner Mann und dem Fırıncı reden.
 - Space bremst stark. L schaltet das Licht um. V wechselt zwischen normaler Kamera, Sportkamera und weiter Kamera. R setzt das Auto auf die nächste Straße. P hält das Spiel an.
 - Bei der Werkstatt Murat fährst du über die Einfahrt in die Garage auf den markierten Serviceplatz. Dort öffnet sich ein Panel: Reparieren für 20 €, Motor tunen für 60 €, Lackieren für 15 €. Stärkere Kollisionen schaden dem Auto und senken die Höchstgeschwindigkeit. Tuning erhöht die Höchstgeschwindigkeit. Unter 40 Prozent raucht die Haube. Jedes Auto hat seinen eigenen Zustand. Bei 0 Prozent springt der Motor nicht mehr an.
-- Sechs Autos fahren als Gegenverkehr durch die Stadt. Parkende Autos und Autos im Verkehr sehen aus wie dein Auto, sind aber nicht getuned. Polizei und Mehmets Brüder stehen auf der kleinen Karte nicht mehr als Punkte. So musst du selbst auf die Straße achten.
+- Vierzehn Autos fahren als Gegenverkehr durch die Stadt. Sie bremsen hintereinander und vor dir, und du fährst nicht mehr durch sie hindurch. Parkende Autos und Autos im Verkehr sehen aus wie dein Auto, sind aber nicht getuned. Polizei und Mehmets Brüder stehen auf der kleinen Karte nicht mehr als Punkte. So musst du selbst auf die Straße achten.
 - Manche Lieferungen gehen ins Dorf im Süden der Stadt. Die Straße dorthin führt durch den Wald. Diese Fahrten zahlen dreifach. Sehr weite Fahrten in der Stadt zahlen doppelt.
 - Die Schicht endet nicht mehr nur vom Warten. Sie endet bei Zeitende, bei null Respekt, wenn dich Mehmets Brüder fangen oder wenn du 500 Euro erreicht hast.
 
@@ -53,7 +53,7 @@ Spielsprache: Deutsch-Türkçe oder English-Türkçe.
 
 Die erste Fassung habe ich komplett mit Claude AI geschrieben. Man sieht das an der Grafik. Die Stadt besteht aus Würfeln und die Menschen aus Kisten. Die Regeln waren schon fertig.
 
-Die zweite Fassung habe ich danach mit einer KI in Arena optimieren lassen. Die Regeln aus Version 1 bleiben gleich. Geändert wurden Texturen, Schatten, Licht und Formen. Polizei und blauer 5er werden aus einer Funktion gebaut. Dein Auto lädt ein Modell aus einer GLB Datei. Danach bekommen parkende Autos und Autos im Gegenverkehr dieselbe Karosserie in ihrer eigenen Farbe, aber ohne Tuning. Es wird dunkel eingefärbt und bekommt das türkische Kennzeichen. Wenn das Modell nicht lädt, bleibt das eingebaute Auto mit den tiefen Felgen, der Lippe vorn und dem kleinen Spoiler hinten sichtbar. Die Brüder von Mehmet fahren einen gepimpten blauen 5er. Um die Stadt steht ein Wald aus Tannen und runden Bäumen mit einer Hecke davor. Die Grenze der Stadt ist dadurch sichtbar. Die Straße nach Süden führt gerade durch den Wald in ein kleines Dorf mit acht Häusern. Am Ende liegt ein rechteckiger Platz mit einem Brunnen an der Seite. Nach Norden, Osten und Westen führen Straßen durch den Wald zu einem zweiten Dorfmodul. Dieses Modul wurde einmal gebaut und dann gedreht und geklont. Es hat eine Einfahrt, eine 90 Grad Kurve, eine Dorfstraße, Häuser und einen kleinen Platz mit Brunnen. Die Lieferungen laufen dort weiter und zahlen dreifach. So wächst die Stadt zu einer kleinen offenen Welt.
+Die zweite Fassung habe ich danach mit einer KI in Arena optimieren lassen. Die Regeln aus Version 1 bleiben gleich. Geändert wurden Texturen, Schatten, Licht und Formen. Polizei und blauer 5er werden aus einer Funktion gebaut. Dein Auto lädt ein Modell aus einer GLB Datei. Danach bekommen parkende Autos und Autos im Gegenverkehr dieselbe Karosserie in ihrer eigenen Farbe, aber ohne Tuning. Es wird dunkel eingefärbt und bekommt das türkische Kennzeichen. Wenn das Modell nicht lädt, bleibt das eingebaute Auto mit den tiefen Felgen, der Lippe vorn und dem kleinen Spoiler hinten sichtbar. Die Brüder von Mehmet fahren einen gepimpten blauen 5er. Um die Stadt steht ein Wald aus Tannen und runden Bäumen mit einer Hecke davor. Die Grenze der Stadt ist dadurch sichtbar. Die Straße nach Süden führt gerade durch den Wald in ein kleines Dorf mit acht Häusern. Am Ende liegt ein rechteckiger Platz mit einem Brunnen an der Seite. Nach Norden, Osten und Westen führen Straßen durch den Wald zu einem zweiten Dorfmodul. Das Ost Dorf steht weiter draußen als die anderen. Dieses Modul wurde einmal gebaut und dann gedreht und geklont. Es hat eine Einfahrt, eine 90 Grad Kurve, eine Dorfstraße, Häuser und einen kleinen Platz mit Brunnen. Die Lieferungen laufen dort weiter und zahlen dreifach. So wächst die Stadt zu einer kleinen offenen Welt.
 
 ### Screenshots
 
@@ -61,6 +61,7 @@ Die zweite Fassung habe ich danach mit einer KI in Arena optimieren lassen. Die 
 ![Werkstatt Panel](screenshots/workshop-panel.png)
 ![Dorf im Süden](screenshots/village.png)
 ![Waldstraße](screenshots/forest-road.png)
+![Waldstraße zum Ost Dorf](screenshots/forest-east.png)
 ![Gegenverkehr](screenshots/traffic.png)
 ![Kurve zum Dorf im Osten](screenshots/curve-village.png)
 

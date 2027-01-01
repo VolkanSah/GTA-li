@@ -43,7 +43,7 @@ This is a showcase project for learning.
 - On foot you can talk with the E key to pedestrians, the döner man and the baker.
 - Space brakes hard. L toggles the light. V switches between the normal camera, the sport camera and the wide camera. R puts the car on the next road. P pauses the game.
 - At Murat's workshop you drive over the driveway into the garage onto the marked service bay. A panel opens there: repair for €20, tune the engine for €60, repaint for €15. Harder crashes damage the car and lower the top speed. Tuning raises the top speed. Below 40 percent the hood smokes. Every car has its own condition. At 0 percent the engine will not start anymore.
-- Six cars drive as oncoming traffic through the city. Parked cars and traffic cars look like your car, but they are not tuned. The police and Mehmet's brothers no longer appear as dots on the minimap, so you have to watch the road yourself.
+- Fourteen cars drive as oncoming traffic through the city. They brake behind each other and in front of you, and you no longer drive through them. Parked cars and traffic cars look like your car, but they are not tuned. The police and Mehmet's brothers no longer appear as dots on the minimap, so you have to watch the road yourself.
 - Some deliveries go to the village south of the city. The street there runs through the forest. Those rides pay triple. Very long rides in the city pay double.
 - The shift no longer ends just from waiting. It ends when time runs out, respect hits zero, Mehmet's brothers catch you or you reach 500 euros.
 
@@ -53,7 +53,7 @@ In-game language: German-Turkish or English-Turkish.
 
 Version 1 was written completely by me with Claude AI. You can see it in the graphics. The city is made of blocks and the people are made of boxes. The rules were already finished.
 
-Version 2 was optimized afterwards with an AI in Arena. The rules from version 1 stayed the same. Textures, shadows, light and shapes were changed. The police car and the blue 5 series are built by one function. Your car loads a model from a GLB file. After loading, parked cars and the oncoming traffic cars get the same body shell in their own color, but without tuning. It is tinted dark and gets the Turkish plate. If the model does not load, the built in car with deep dish wheels, a front lip and a small rear spoiler stays visible. The brothers of Mehmet drive a pimped blue 5 series. A forest of firs and round trees with a hedge in front of it stands around the city. The edge of the city is visible now. The street to the south runs straight through the forest into a small village with eight houses. A rectangular square lies at the end, with a fountain at its side. Roads also lead north, east and west through the forest to a second village module. This module was built once and then rotated and cloned. It has an entry road, a 90 degree curve, a village street, houses and a small square with a fountain. Deliveries continue there and pay triple. The city grows into a small open world.
+Version 2 was optimized afterwards with an AI in Arena. The rules from version 1 stayed the same. Textures, shadows, light and shapes were changed. The police car and the blue 5 series are built by one function. Your car loads a model from a GLB file. After loading, parked cars and the oncoming traffic cars get the same body shell in their own color, but without tuning. It is tinted dark and gets the Turkish plate. If the model does not load, the built in car with deep dish wheels, a front lip and a small rear spoiler stays visible. The brothers of Mehmet drive a pimped blue 5 series. A forest of firs and round trees with a hedge in front of it stands around the city. The edge of the city is visible now. The street to the south runs straight through the forest into a small village with eight houses. A rectangular square lies at the end, with a fountain at its side. Roads also lead north, east and west through the forest to a second village module. The east village stands farther out than the others. This module was built once and then rotated and cloned. It has an entry road, a 90 degree curve, a village street, houses and a small square with a fountain. Deliveries continue there and pay triple. The city grows into a small open world.
 
 ### Screenshots
 
@@ -61,6 +61,7 @@ Version 2 was optimized afterwards with an AI in Arena. The rules from version 1
 ![Workshop panel](screenshots/workshop-panel.png)
 ![Village in the south](screenshots/village.png)
 ![Forest road](screenshots/forest-road.png)
+![Forest road to the east village](screenshots/forest-east.png)
 ![Curve to the village in the east](screenshots/curve-village.png)
 ![Oncoming traffic](screenshots/traffic.png)
 
