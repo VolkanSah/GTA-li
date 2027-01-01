@@ -9,12 +9,17 @@
 
 > Boss Mehmet: „Du schuldest mir Geld, lan!“ Blauer 5er im Anflug.
 
-Start: `docs/index.html` im Browser öffnen (Version 2). Die Blockfassung liegt in `docs/version-1-block.html`. Version 2 braucht für three.js kein Internet, weil three.js in der Datei steckt. Version 1 lädt three.js aus dem Netz.
+Start: `docs/index.html` im Browser öffnen (Version 2). Die Blockfassung liegt in `docs/version-1-block.html`. Version 2 braucht für three.js kein Internet, weil three.js in der Datei steckt. Das Spielerauto lädt das Modell aus `docs/models/player-sedan.glb`. Das Modell lädt über einen Server. Auf GitHub Pages läuft das ohne Zusatz. Lokal kannst du in `docs` einen kleinen Server starten, zum Beispiel mit `python3 -m http.server 8000`, und dann `http://localhost:8000` öffnen. Wenn die Datei fehlt oder nicht geladen werden kann, bleibt das Auto aus dem Code sichtbar. Version 1 lädt three.js aus dem Netz.
 
 | Taste / Key / Tuş | Aktion / Action / İşlem |
 |---|---|
 | ↑ ↓ ← → / WASD | Fahren / Drive / Sür |
-| E | Aussteigen, einsteigen, klauen / Get out, get in, steal / İn, bin, çal |
+| E | Aussteigen, einsteigen, klauen, reden / Get out, get in, steal, talk / İn, bin, çal, konuş |
+| Space | Stark bremsen / Strong brake / Sert fren |
+| L | Licht an oder aus / Lights on or off / Farları aç veya kapat |
+| V | Kamera wechseln / Change camera / Kamerayı değiştir |
+| R | Auto auf nächste Straße / Car to next road / Arabayı en yakın yola koy |
+| P | Pause / Pause / Duraklat |
 | H | Hupe / Horn / Korna |
 | M | Ton / Sound / Ses |
 | Touch | Knöpfe / Buttons / Düğmeler |
@@ -33,8 +38,13 @@ Das ist ein Showcase Projekt zum Lernen.
 - Im Minus kommen Mehmets Brüder im blauen 5er. Erwischt = Game Over.
 - Ruft Mama an: Brot holen. Sofort.
 - Nazar gibt Respekt, Çay gibt Turbo. Respekt 0 = Game Over.
-- Am Rand der Stadt endet die Straße am Wald. Dahinter geht es nicht weiter.
+- Von der Stadt führen Straßen nach Norden, Osten, Westen und Süden durch den Wald. Am Ende der Straßen steht wieder Wald.
 - Die Absperrung der Polizei bleibt jetzt länger stehen. Die Polizei fährt darum herum statt hindurch.
+- Zu Fuß kannst du mit der Taste E mit Fußgängern, dem Döner Mann und dem Fırıncı reden.
+- Space bremst stark. L schaltet das Licht um. V wechselt zwischen normaler Kamera, Sportkamera und weiter Kamera. R setzt das Auto auf die nächste Straße. P hält das Spiel an.
+- Bei der Werkstatt Murat fährst du über die Einfahrt in die Garage auf den markierten Serviceplatz. Dort öffnet sich ein Panel: Reparieren für 20 €, Motor tunen für 60 €, Lackieren für 15 €. Stärkere Kollisionen schaden dem Auto und senken die Höchstgeschwindigkeit. Tuning erhöht die Höchstgeschwindigkeit. Unter 40 Prozent raucht die Haube.
+- Manche Lieferungen gehen ins Dorf im Süden der Stadt. Die Straße dorthin führt durch den Wald. Diese Fahrten zahlen dreifach. Sehr weite Fahrten in der Stadt zahlen doppelt.
+- Die Schicht endet von selbst, wenn du 45 Sekunden nichts machst. Sie endet auch, wenn du 500 Euro erreicht hast.
 
 Spielsprache: Deutsch-Türkçe oder English-Türkçe.
 
@@ -42,7 +52,14 @@ Spielsprache: Deutsch-Türkçe oder English-Türkçe.
 
 Die erste Fassung habe ich komplett mit Claude AI geschrieben. Man sieht das an der Grafik. Die Stadt besteht aus Würfeln und die Menschen aus Kisten. Die Regeln waren schon fertig.
 
-Die zweite Fassung habe ich danach mit einer KI in Arena optimieren lassen. Die Regeln aus Version 1 bleiben gleich. Geändert wurden Texturen, Schatten, Licht und Formen. Alle Autos werden jetzt aus einer Funktion gebaut. Um die Stadt steht ein Wald aus Tannen und runden Bäumen mit einer Hecke davor. Die Grenze der Stadt ist dadurch sichtbar.
+Die zweite Fassung habe ich danach mit einer KI in Arena optimieren lassen. Die Regeln aus Version 1 bleiben gleich. Geändert wurden Texturen, Schatten, Licht und Formen. Polizei, blauer 5er und parkende Autos werden aus einer Funktion gebaut. Dein Auto lädt ein Modell aus einer GLB Datei. Es wird dunkel eingefärbt und bekommt das türkische Kennzeichen. Wenn das Modell nicht lädt, bleibt das eingebaute Auto mit den tiefen Felgen, der Lippe vorn und dem kleinen Spoiler hinten sichtbar. Die Brüder von Mehmet fahren einen gepimpten blauen 5er. Um die Stadt steht ein Wald aus Tannen und runden Bäumen mit einer Hecke davor. Die Grenze der Stadt ist dadurch sichtbar. Die Straße nach Süden führt gerade durch den Wald in ein kleines Dorf mit acht Häusern. Am Ende liegt ein rechteckiger Platz mit einem Brunnen an der Seite. Nach Norden, Osten und Westen führen ebenfalls Straßen durch den Wald. Die Lieferungen laufen dort weiter und zahlen mehr. So wächst die Stadt zu einer kleinen offenen Welt.
+
+### Screenshots
+
+![Spielerauto mit GLB Modell](screenshots/player-car.png)
+![Werkstatt Panel](screenshots/workshop-panel.png)
+![Dorf im Süden](screenshots/village.png)
+![Waldstraße](screenshots/forest-road.png)
 
 ### Wie das Spiel aufgebaut ist
 
@@ -50,9 +67,6 @@ Das ganze Spiel steht in einer HTML Datei. Es gibt keine Installation und keinen
 
 ## Lizenz
 
-Der Code steht unter der MIT Lizenz. Der vollständige Text steht in der Datei LICENSE.
+Der Code steht unter der MIT Lizenz. Der vollständige Text steht in der Datei LICENSE. Das Spielerauto ist ein CC0 Modell von Mint. three.js ist eingebettet und steht unter der MIT Lizenz.
 
 Version 1 habe ich mit Claude AI geschrieben. Version 2 habe ich mit einer KI in Arena optimieren lassen.
-
-
-- openworld added
