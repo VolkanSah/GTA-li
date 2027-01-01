@@ -53,3 +53,6 @@ Das ganze Spiel steht in einer HTML Datei. Es gibt keine Installation und keinen
 Der Code steht unter der MIT Lizenz. Der vollständige Text steht in der Datei LICENSE.
 
 Version 1 habe ich mit Claude AI geschrieben. Version 2 habe ich mit einer KI in Arena optimieren lassen.
+
+
+- openworld added
